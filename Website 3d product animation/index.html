@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTorque Studios | Premium 3D Visuals</title>
+  <meta name="description" content="TwinTorque Studios by Aaryamaan Shrimanker. Premium 3D product animations and interactive 3D configurators for tech and eyewear brands." />
+
+  <!-- Fonts: Premium SaaS Stack (Outfit for Display, Inter for UI/Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS & RESET (SaaS Aesthetic)
+    ============================================= */
+    :root {
+      --bg-main: #000000;
+      --bg-secondary: #0A0A0A;
+      --bg-tertiary: #121212;
+      
+      --surface-1: rgba(255, 255, 255, 0.02);
+      --surface-2: rgba(255, 255, 255, 0.04);
+      --surface-3: rgba(255, 255, 255, 0.08);
+
+      --accent: #FFFFFF;
+      --accent-hover: #E4E4E7;
+      
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #52525B;
+
+      --border: rgba(255, 255, 255, 0.1);
+      --border-hover: rgba(255, 255, 255, 0.2);
+
+      --font-display: 'Outfit', sans-serif;
+      --font-ui: 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 24px;
+
+      --transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      --transition-fast: 0.15s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* =============================================
+       CUSTOM CURSOR
+    ============================================= */
+    .cursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+    }
+    .cursor-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease;
+    }
+    .cursor-ring {
+      width: 32px; height: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, width 0.35s ease, height 0.35s ease, opacity 0.35s ease;
+    }
+    body.hovering .cursor-dot { width: 8px; height: 8px; }
+    body.hovering .cursor-ring { width: 48px; height: 48px; border-color: rgba(255,255,255,0.8); opacity: 0.8; }
+
+    /* =============================================
+       NOISE GRAIN OVERLAY (Subtle SaaS texture)
+    ============================================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.5;
+    }
+
+    /* =============================================
+       SCROLLBAR
+    ============================================= */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* =============================================
+       UTILITY & TYPOGRAPHY
+    ============================================= */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    @media (max-width: 768px) { .container { padding: 0 24px; } }
+
+    .label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .label-line {
+      width: 24px;
+      height: 1px;
+      background: var(--border-hover);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+    
+    .section-title em {
+      font-style: normal;
+      color: var(--text-secondary);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--text-primary);
+      color: var(--bg-main);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-1);
+      border-color: var(--border-hover);
+    }
+
+    /* =============================================
+       FADE-IN ANIMATION ON SCROLL
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s cubic-bezier(0.25,1,0.5,1), transform 0.8s cubic-bezier(0.25,1,0.5,1);
+    }
+    .reveal.from-top { transform: translateY(-20px); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* =============================================
+       NAVIGATION
+    ============================================= */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.4s ease, padding 0.4s ease, border-color 0.4s ease;
+      border-bottom: 1px solid transparent;
+    }
+    nav.scrolled {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 16px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-secondary); font-weight: 400; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .nav-cta {
+      background: var(--text-primary);
+      color: var(--bg-main) !important;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      transition: opacity var(--transition-fast) !important;
+    }
+    .nav-cta:hover { opacity: 0.9; }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: none;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 20px; height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      nav.scrolled { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+    }
+
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 499;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .mobile-menu a:hover { color: var(--text-secondary); }
+
+    /* =============================================
+       HERO
+    ============================================= */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-video-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.9) 0%,
+        rgba(0, 0, 0, 0.7) 40%,
+        rgba(0, 0, 0, 0.2) 100%
+      );
+      z-index: 1;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 100% 100% at 30% 50%, black 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 100% 100% at 30% 50%, black 30%, transparent 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .hero-text { max-width: 640px; }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 1s cubic-bezier(0.25,1,0.5,1) 0.2s forwards;
+    }
+    
+    .hero-eyebrow span {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 50px;
+      background: var(--surface-1);
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 6vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 1s cubic-bezier(0.25,1,0.5,1) 0.35s forwards;
+    }
+    .hero-headline em {
+      font-style: normal;
+      color: var(--text-secondary);
+    }
+
+    .hero-sub {
+      font-family: var(--font-body);
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 1s cubic-bezier(0.25,1,0.5,1) 0.5s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 1s cubic-bezier(0.25,1,0.5,1) 0.65s forwards;
+    }
+
+    .hero-badge-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 1s cubic-bezier(0.25,1,0.5,1) 0.8s forwards;
+    }
+
+    .hero-badge-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+    .hero-badge-inline .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .hero-badge-inline span {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+      z-index: 2;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--text-secondary), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { transform: scaleY(1); transform-origin: top; opacity: 0.5; }
+      50% { transform: scaleY(0.4); transform-origin: top; opacity: 1; }
+    }
+
+    /* =============================================
+       MARQUEE STRIP
+    ============================================= */
+    .marquee-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+      overflow: hidden;
+      background: var(--bg-secondary);
+      position: relative;
+    }
+    .marquee-strip::before,
+    .marquee-strip::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 150px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .marquee-strip::before { left: 0; background: linear-gradient(to right, var(--bg-secondary), transparent); }
+    .marquee-strip::after  { right: 0; background: linear-gradient(to left, var(--bg-secondary), transparent); }
+
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 30s linear infinite;
+      width: max-content;
+    }
+    .marquee-item {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 0 24px;
+      white-space: nowrap;
+    }
+    .marquee-item span {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .marquee-item .dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--border-hover);
+      flex-shrink: 0;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* =============================================
+       SERVICES
+    ============================================= */
+    #services {
+      padding: 120px 0;
+      position: relative;
+      background: var(--bg-main);
+    }
+
+    .services-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    .service-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 48px;
+      position: relative;
+      transition: border-color var(--transition), transform var(--transition);
+      overflow: hidden;
+    }
+    .service-card:hover { 
+      border-color: var(--border-hover); 
+      transform: translateY(-4px);
+    }
+
+    .service-num {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      display: inline-block;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+
+    .service-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    .service-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .service-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .service-tag {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .service-card:hover .service-tag {
+      color: var(--text-secondary);
+      border-color: var(--border-hover);
+    }
+
+    /* =============================================
+       PORTFOLIO
+    ============================================= */
+    #portfolio {
+      padding: 120px 0;
+      position: relative;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .portfolio-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 64px;
+      flex-wrap: wrap;
+    }
+
+    /* Filters */
+    .portfolio-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+      background: var(--bg-main);
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+    .filter-btn {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: none;
+      transition: all var(--transition-fast);
+    }
+    .filter-btn:hover { color: var(--text-primary); }
+    .filter-btn.active {
+      color: var(--text-primary);
+      background: var(--surface-3);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    /* Grid */
+    .portfolio-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .portfolio-row {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .portfolio-row.equal-pair {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* Paired 16:9 horizontal videos (Motion 03 + 04) — equal columns, both videos forced to 16:9 */
+    .portfolio-row.video-pair-16-9 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .portfolio-row.video-pair-16-9 .portfolio-media {
+      aspect-ratio: 16/9;
+    }
+    @media (max-width: 768px) {
+      .portfolio-row.video-pair-16-9 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mixed motion pair: vertical phone mockup + horizontal 16:9 video on the same row */
+    .portfolio-row.mixed-motion-pair {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .portfolio-row.mixed-motion-pair.reverse {
+      grid-template-columns: 7fr 5fr;
+    }
+    /* The vertical side just centers the phone mockup within its column */
+    .mixed-motion-pair .vertical-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* The horizontal video forces 16:9 ratio and fills its column */
+    .mixed-motion-pair .horizontal-slot .portfolio-media {
+      aspect-ratio: 16/9;
+    }
+    /* In mixed-motion-pair rows, scale down the phone mockup so it sits comfortably
+       next to the horizontal video — but it keeps its 9:16 ratio so the video still fits perfectly */
+    .mixed-motion-pair .phone-mockup {
+      width: 100%;
+      max-width: 340px;
+    }
+    @media (max-width: 768px) {
+      .portfolio-row.mixed-motion-pair,
+      .portfolio-row.mixed-motion-pair.reverse {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .mixed-motion-pair .phone-mockup {
+        max-width: 220px;
+      }
+    }
+    /* Mixed-ratio render pair: square (1:1) + widescreen (16:9) tuned so both render heights match */
+    /* =============================================
+       RENDERS — EDITORIAL BENTO COMPOSITION
+       A true CSS Grid mosaic. The vertical render anchors the right side,
+       spanning the height of the square + first horizontal stacked on the left.
+       The second horizontal closes the section at full width.
+
+       Layout (desktop):
+       ┌─────────────────┬──────────┐
+       │   01 square     │   02     │
+       │                 │ vertical │
+       ├─────────────────┤  (spans  │
+       │   03 horiz      │  both)   │
+       └─────────────────┴──────────┘
+       ┌────────────────────────────┐
+       │       04 horizontal        │
+       └────────────────────────────┘
+    ============================================= */
+    .renders-bento {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto auto;
+      gap: 24px;
+      width: 100%;
+    }
+    .renders-bento .bento-square {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .renders-bento .bento-horizontal-1 {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .renders-bento .bento-vertical {
+      grid-column: 2;
+      grid-row: 1 / span 2;   /* anchors the right side, spans both rows */
+    }
+
+    /* Aspect ratios for each cell — drives heights via column widths */
+    .renders-bento .bento-square .portfolio-media {
+      aspect-ratio: 1/1;
+    }
+    .renders-bento .bento-horizontal-1 .portfolio-media {
+      aspect-ratio: 16/9;
+    }
+    /* The vertical render fills its tall grid cell entirely (no aspect-ratio constraint,
+       so it stretches to match the combined height of the left column) */
+    .renders-bento .bento-vertical {
+      display: flex;
+    }
+    .renders-bento .bento-vertical .portfolio-media {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .renders-bento .bento-vertical .compare-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Finale row — Render 04 sits centered with breathing room on both sides,
+       not blasted full container width, not awkwardly left-aligned */
+    .portfolio-row.renders-finale {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .portfolio-row.renders-finale .portfolio-item {
+      width: 100%;
+      max-width: 820px;
+    }
+    .portfolio-row.renders-finale .portfolio-media {
+      aspect-ratio: 16/9;
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .portfolio-row.renders-finale .portfolio-item {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .renders-bento {
+        grid-template-columns: 1fr;
+      }
+      .renders-bento .bento-square,
+      .renders-bento .bento-horizontal-1,
+      .renders-bento .bento-vertical {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .renders-bento .bento-vertical .portfolio-media {
+        aspect-ratio: 9/16;
+        height: auto;
+      }
+    }
+    @media (max-width: 768px) {
+      .portfolio-row.mixed-render-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+    .portfolio-row.row-hidden { display: none; }
+    .portfolio-row.solo-video,
+    .portfolio-row.solo-image { grid-template-columns: 1fr; }
+
+    .portfolio-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: none;
+      background: var(--bg-main);
+      transition: transform var(--transition), border-color var(--transition);
+      min-width: 0;
+    }
+    .portfolio-item.hidden { display: none; }
+    .portfolio-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+    }
+
+    @media (max-width: 768px) {
+      .portfolio-row { grid-template-columns: 1fr; }
+    }
+
+    .portfolio-media {
+      width: 100%;
+      aspect-ratio: 16/10;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    /* Phone-mockup variant of .portfolio-item — strip the default rectangular card chrome
+       since the .phone-mockup already provides its own bezel, border, and hover lift */
+    .portfolio-item.phone-mockup {
+      border-radius: 38px;
+      background: transparent;
+    }
+    .portfolio-item.phone-mockup:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-hover);
+    }
+
+    /* =============================================
+       PHONE-MOCKUP ROW (paired vertical videos)
+       Both vertical videos sit side-by-side as minimalist phone mockups
+    ============================================= */
+    .portfolio-row.phone-pair {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 32px;
+      padding: 24px 0;
+    }
+    .phone-mockup {
+      position: relative;
+      flex: 0 0 auto;
+      width: 380px;
+      aspect-ratio: 9/16; /* matches the 1080x1920 video exactly — no crop, no letterbox */
+      background: #050505;
+      border-radius: 38px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      box-shadow:
+        0 30px 60px -20px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      cursor: none;
+      overflow: hidden;
+    }
+    .phone-mockup:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-hover);
+      box-shadow:
+        0 40px 80px -20px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    }
+
+    /* The screen — the actual video container */
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--bg-tertiary);
+    }
+    .phone-screen video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 9:16 video fills 9:16 screen perfectly — no crop needed */
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Subtle notch/island at the top — adds device authenticity without being branded */
+    .phone-mockup::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 24px;
+      background: #000;
+      border-radius: 14px;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Reuse the audio-toggle, play-affordance positions inside the screen */
+    .phone-mockup .audio-toggle {
+      bottom: 20px;
+      right: 20px;
+      width: 32px;
+      height: 32px;
+      z-index: 4;
+    }
+    .phone-mockup .audio-toggle svg {
+      width: 14px;
+      height: 14px;
+    }
+    .phone-mockup .play-affordance {
+      width: 56px;
+      height: 56px;
+      z-index: 4;
+    }
+
+    /* Caption underneath each mockup — minimal, premium */
+    .phone-caption {
+      text-align: center;
+      margin-top: 20px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Wrapper that pairs the phone with its caption */
+    .phone-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .portfolio-row.phone-pair {
+        gap: 16px;
+        padding: 16px 0;
+      }
+      .phone-mockup {
+        width: 170px;
+        border-radius: 22px;
+        padding: 6px;
+      }
+      .phone-screen {
+        border-radius: 16px;
+      }
+      .phone-mockup::before {
+        width: 50px;
+        height: 12px;
+        top: 9px;
+      }
+      .phone-mockup .audio-toggle {
+        width: 28px;
+        height: 28px;
+        bottom: 14px;
+        right: 14px;
+      }
+      .phone-mockup .play-affordance {
+        width: 44px;
+        height: 44px;
+      }
+      .phone-caption {
+        font-size: 11px;
+        margin-top: 14px;
+      }
+    }
+
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .compare-clay { z-index: 1; }
+    .compare-final {
+      z-index: 2;
+      clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+      transition: clip-path 0s;
+    }
+
+    .compare-layer video,
+    .compare-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Single video (no compare slider) */
+    .portfolio-media > video.final-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .single-video {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .single-video video.final-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    /* For the vertical-showcase single video, the parent .portfolio-media.vertical already
+       enforces the 9:16 frame. The video just fills it. */
+    .vertical-showcase .portfolio-media.vertical .single-video {
+      width: 100%;
+      height: 100%;
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: var(--pos, 50%);
+      transform: translateX(-50%);
+      width: 1px;
+      background: rgba(255, 255, 255, 0.5);
+      z-index: 10;
+      pointer-events: none;
+      transition: left 0s;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--pos, 50%);
+      transform: translate(-50%, -50%);
+      z-index: 11;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      pointer-events: none;
+    }
+    .compare-handle svg {
+      color: var(--bg-main);
+      flex-shrink: 0;
+    }
+    .portfolio-media:active .compare-handle,
+    .portfolio-media.dragging .compare-handle {
+      transform: translate(-50%, -50%) scale(1.1);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .compare-label {
+      position: absolute;
+      top: 16px;
+      z-index: 9;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+    }
+    .compare-label-final { left: 16px; color: var(--text-primary); }
+    .compare-label-clay { right: 16px; color: var(--text-secondary); }
+
+    /* Audio mute toggle for portfolio videos */
+    .audio-toggle {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+      z-index: 12;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--transition), transform var(--transition), background var(--transition), border-color var(--transition);
+      padding: 0;
+    }
+    .portfolio-item:hover .audio-toggle {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .audio-toggle:hover {
+      background: rgba(0, 0, 0, 0.85);
+      border-color: var(--border-hover);
+    }
+    .audio-toggle svg { display: block; pointer-events: none; }
+    .audio-toggle .icon-unmuted { display: none; }
+    .audio-toggle.unmuted .icon-muted { display: none; }
+    .audio-toggle.unmuted .icon-unmuted { display: block; }
+
+    .media-placeholder {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-tertiary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: absolute;
+      inset: 0;
+    }
+    .media-placeholder svg { opacity: 0.3; color: var(--text-muted); }
+    .media-placeholder p {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* =============================================
+       PROCESS
+    ============================================= */
+    #process {
+      padding: 120px 0;
+      position: relative;
+      background: var(--bg-main);
+    }
+
+    .process-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .process-timeline {
+      position: relative;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Center vertical line */
+    .process-timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        var(--border) 8%,
+        var(--border) 92%,
+        transparent 100%
+      );
+      transform: translateX(-50%);
+      z-index: 0;
+    }
+
+    .process-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 80px 1fr;
+      align-items: center;
+      margin-bottom: 64px;
+      z-index: 1;
+    }
+    .process-step:last-child { margin-bottom: 0; }
+
+    /* Card */
+    .process-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 32px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .process-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .process-step-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .process-step-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .process-step-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Center node */
+    .process-node {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .process-node-inner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      position: relative;
+      z-index: 2;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .process-step:hover .process-node-inner {
+      border-color: var(--text-primary);
+      background: var(--surface-2);
+    }
+
+    /* Left-side step: card on left, empty on right */
+    .process-step.left .process-card { grid-column: 1; text-align: right; }
+    .process-step.left .process-spacer { grid-column: 3; }
+
+    /* Right-side step: empty on left, card on right */
+    .process-step.right .process-spacer { grid-column: 1; }
+    .process-step.right .process-card { grid-column: 3; text-align: left; }
+
+    /* Connector line from card to node */
+    .process-card { position: relative; }
+    .process-step.left .process-card::after,
+    .process-step.right .process-card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 1px;
+      background: var(--border);
+    }
+    .process-step.left .process-card::after { right: -24px; }
+    .process-step.right .process-card::after { left: -24px; }
+
+    /* Mobile: stack everything to the left of the line */
+    @media (max-width: 768px) {
+      .process-timeline::before { left: 24px; }
+      .process-step {
+        grid-template-columns: 48px 1fr;
+        margin-bottom: 40px;
+      }
+      .process-step.left .process-card,
+      .process-step.right .process-card {
+        grid-column: 2;
+        text-align: left;
+      }
+      .process-step.left .process-spacer,
+      .process-step.right .process-spacer { display: none; }
+      .process-node {
+        grid-column: 1;
+        justify-content: flex-start;
+      }
+      .process-node-inner {
+        width: 48px;
+        height: 48px;
+        font-size: 1rem;
+      }
+      .process-step.left .process-card::after,
+      .process-step.right .process-card::after {
+        left: -24px;
+        right: auto;
+      }
+      .process-card { padding: 24px; }
+    }
+
+    /* =============================================
+       ABOUT
+    ============================================= */
+    #about {
+      padding: 120px 0;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-main);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    }
+
+    .about-photo-wrap { position: relative; }
+    .about-photo-frame {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 3/4;
+      background: var(--bg-secondary);
+    }
+    .about-photo-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      filter: grayscale(100%);
+      transition: filter var(--transition);
+    }
+    .about-photo-frame:hover img { filter: grayscale(0%); }
+
+    .about-photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px; background: var(--bg-secondary);
+    }
+    .about-photo-placeholder svg { opacity: 0.2; }
+    .about-photo-placeholder p {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .about-intro {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+    }
+    .about-intro em { color: var(--text-secondary); font-style: normal; }
+
+    .about-body {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+    .about-stat {
+      padding: 24px;
+      background: var(--bg-main);
+    }
+    .about-stat-num {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .about-stat-label {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .about-brands {
+      display: none;
+    }
+
+    /* =============================================
+       FAQ
+    ============================================= */
+    #faq {
+      padding: 120px 0;
+      position: relative;
+      background: var(--bg-main);
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 80px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .faq-grid { grid-template-columns: 1fr; gap: 48px; }
+    }
+
+    .faq-intro-sub {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-top: 24px;
+      max-width: 360px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color var(--transition);
+    }
+    .faq-item:hover { border-color: var(--border-hover); }
+    .faq-item.open { border-color: var(--border-hover); }
+
+    .faq-question {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      text-align: left;
+      cursor: none;
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.4;
+      transition: color var(--transition-fast);
+    }
+    .faq-question:hover { color: var(--text-primary); }
+
+    .faq-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+    .faq-icon::before,
+    .faq-icon::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      background: var(--text-primary);
+      transition: transform var(--transition);
+    }
+    .faq-icon::before {
+      width: 10px;
+      height: 1px;
+      transform: translate(-50%, -50%);
+    }
+    .faq-icon::after {
+      width: 1px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+    }
+    .faq-item.open .faq-icon {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      transform: rotate(180deg);
+    }
+    .faq-item.open .faq-icon::before { background: var(--bg-main); }
+    .faq-item.open .faq-icon::after { transform: translate(-50%, -50%) scaleY(0); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .faq-answer-inner {
+      padding: 0 28px 24px 28px;
+      font-size: 0.975rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .faq-question {
+        font-size: 1rem;
+        padding: 20px 22px;
+      }
+      .faq-answer-inner {
+        padding: 18px 22px 22px 22px;
+      }
+    }
+
+    /* =============================================
+       CTA
+    ============================================= */
+    #cta {
+      padding: 120px 0;
+      position: relative;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+    }
+
+    .cta-inner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .cta-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+    }
+    .cta-headline em { font-style: normal; color: var(--text-secondary); }
+
+    .cta-sub {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 48px;
+    }
+
+    .cta-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .cta-icon-link {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: none;
+      font-family: inherit;
+      padding: 0;
+      transition: border-color var(--transition), transform var(--transition), background var(--transition);
+    }
+    .cta-icon-link:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+    }
+
+    /* =============================================
+       PHONE POPUP MODAL
+    ============================================= */
+    .phone-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .phone-modal.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .phone-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .phone-modal-card {
+      position: relative;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 40px;
+      max-width: 380px;
+      width: calc(100% - 48px);
+      text-align: center;
+      transform: translateY(20px) scale(0.96);
+      transition: transform var(--transition);
+    }
+    .phone-modal.open .phone-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .phone-modal-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .phone-modal-number {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 28px;
+      display: block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.15;
+    }
+    /* Long content (e.g. email addresses) auto-shrinks to fit the card */
+    #emailModalAddress {
+      font-size: clamp(1rem, 4vw, 1.4rem);
+    }
+
+    .phone-modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .phone-modal-call {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--text-primary);
+      color: var(--bg-main);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: opacity var(--transition-fast);
+    }
+    .phone-modal-call:hover { opacity: 0.9; }
+
+    .phone-modal-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      font-family: var(--font-ui);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      cursor: none;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .phone-modal-copy:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-1);
+    }
+
+    .phone-modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+    .phone-modal-close:hover {
+      color: var(--text-primary);
+      background: var(--surface-2);
+    }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      background: var(--bg-main);
+      border-top: 1px solid var(--border);
+      padding: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .footer-logo span { color: var(--text-secondary); font-weight: 400; }
+    .footer-copy {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .footer-links a:hover { color: var(--text-primary); }
+
+    /* =============================================
+       KEYFRAMES
+    ============================================= */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    ::selection {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--text-primary);
+    }
+
+    /* =============================================
+       VIDEO THUMBNAIL OVERLAY
+       Sits on top of the <video>; fades out when .video-active is set on the portfolio-item
+       (i.e. when the user hovers/taps to play). Returns when the video pauses.
+    ============================================= */
+    .video-thumbnail {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 6; /* above the video but below the play affordance, audio toggle, and labels */
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .portfolio-item.video-active .video-thumbnail {
+      opacity: 0;
+    }
+
+    /* =============================================
+       PLAY AFFORDANCE OVERLAY (touch-friendly hint)
+    ============================================= */
+    .play-affordance {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .play-affordance svg {
+      color: var(--text-primary);
+      margin-left: 3px; /* optical centering of play triangle */
+    }
+    /* Hide the affordance once a video has been activated */
+    .portfolio-item.video-active .play-affordance {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.85);
+    }
+    /* For vertical-showcase items, the play affordance sits over the actual video, not the card */
+    .vertical-showcase .portfolio-item { position: relative; }
+
+    /* =============================================
+       TOUCH-DEVICE OVERRIDES
+       Triggered on devices that lack hover (phones, most tablets)
+    ============================================= */
+    @media (hover: none) {
+      /* Hide the custom cursor entirely — touch devices don't need it */
+      body { cursor: auto; }
+      .cursor { display: none !important; }
+
+      /* Restore normal cursor on interactive elements */
+      a, button, .portfolio-item, .filter-btn, .audio-toggle,
+      .phone-modal-call, .phone-modal-copy, .phone-modal-close,
+      .nav-hamburger, .compare-handle, .faq-question {
+        cursor: pointer;
+      }
+
+      /* Audio toggle: always visible on touch (no hover state to trigger reveal) */
+      .audio-toggle {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Slightly smaller play affordance on small screens */
+      .play-affordance {
+        width: 56px;
+        height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursorDot" style="top:0;left:0;"><div class="cursor-dot"></div></div>
+  <div class="cursor" id="cursorRing" style="top:0;left:0;"><div class="cursor-ring"></div></div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#portfolio" onclick="closeMobileMenu()">Work</a>
+    <a href="#services" onclick="closeMobileMenu()">Services</a>
+    <a href="#process" onclick="closeMobileMenu()">Process</a>
+    <a href="#about" onclick="closeMobileMenu()">About</a>
+    <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
+    <a href="#cta" onclick="closeMobileMenu()">Let's Talk</a>
+  </div>
+
+  <!-- Instagram Modal -->
+  <div class="phone-modal" id="instaModal" role="dialog" aria-modal="true" aria-labelledby="instaModalHandle">
+    <div class="phone-modal-backdrop" onclick="closeInstaModal()"></div>
+    <div class="phone-modal-card">
+      <button type="button" class="phone-modal-close" onclick="closeInstaModal()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="phone-modal-eyebrow">Follow us</div>
+      <span class="phone-modal-number" id="instaModalHandle">@twintorquestudios</span>
+      <div class="phone-modal-actions">
+        <a href="https://www.instagram.com/twintorquestudios/" target="_blank" rel="noopener" class="phone-modal-call">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+          </svg>
+          Open Instagram
+        </a>
+        <button type="button" class="phone-modal-copy" id="instaCopyBtn" onclick="copyInstaHandle()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+          <span id="instaCopyLabel">Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Modal -->
+  <div class="phone-modal" id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailModalAddress">
+    <div class="phone-modal-backdrop" onclick="closeEmailModal()"></div>
+    <div class="phone-modal-card">
+      <button type="button" class="phone-modal-close" onclick="closeEmailModal()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="phone-modal-eyebrow">Email us</div>
+      <span class="phone-modal-number" id="emailModalAddress">twintorquestudios@gmail.com</span>
+      <div class="phone-modal-actions">
+        <a href="mailto:twintorquestudios@gmail.com" class="phone-modal-call">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M2 7l10 7 10-7"/>
+          </svg>
+          Send email
+        </a>
+        <button type="button" class="phone-modal-copy" id="emailCopyBtn" onclick="copyEmailAddress()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+          <span id="emailCopyLabel">Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NAVIGATION ============ -->
+  <nav id="mainNav">
+    <a href="#hero" class="nav-logo">TwinTorque <span>Studios</span></a>
+    <ul class="nav-links">
+      <li><a href="#portfolio">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#cta" class="nav-cta">Let's Talk</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <video
+      class="hero-video-bg"
+      src="videos/hero-loop.webm"
+      autoplay muted loop playsinline
+      id="heroVideo">
+    </video>
+
+    <div class="hero-overlay"></div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-content">
+      <div class="hero-text">
+
+        <div class="hero-eyebrow">
+          <span>3D Visuals & Interactive Configurators</span>
+        </div>
+
+        <h1 class="hero-headline">
+          Stunning 3D Visuals.<br />
+          <em>Interactive Configurators.</em>
+        </h1>
+
+        <p class="hero-sub">
+          TwinTorque Studios delivers high fidelity product animations and embeddable 3D configurators that drive conversion. AR previews available on request. Make your product impossible to ignore.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#portfolio" class="btn-primary">
+            See the Work
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#cta" class="btn-ghost">
+            Let's Talk
+          </a>
+        </div>
+
+        <div class="hero-badge-row">
+          <div class="hero-badge-inline">
+            <div class="dot"></div>
+            <span>Available for Projects</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee-strip">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="marquee-item"><span>3D Animation</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>3D Configurators</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>Product Visualization</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>Tech Brands</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>Eyewear</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>Beverage</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>Ecommerce</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>360 Views</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>Color Configurators</span><div class="dot"></div></div>
+      <div class="marquee-item"><span>4K Renders</span><div class="dot"></div></div>
+    </div>
+  </div>
+
+  <!-- ============ SERVICES ============ -->
+  <section id="services">
+    <div class="container">
+      <div class="services-header reveal">
+        <div class="label" style="justify-content:center; margin-bottom:16px;">
+          <div class="label-line"></div>
+          What We Do
+          <div class="label-line"></div>
+        </div>
+        <h2 class="section-title">
+          Solutions designed<br /><em>for conversion</em>
+        </h2>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <div class="service-num">01</div>
+          <h3 class="service-title">3D Product Animation</h3>
+          <p class="service-desc">
+            A polished video that showcases your product from every angle. Use it on your website, ads, or social media. No photographer. No studio. No physical limits.
+          </p>
+          <div class="service-tags">
+            <span class="service-tag">Product Videos</span>
+            <span class="service-tag">Social Ads</span>
+            <span class="service-tag">Ecommerce</span>
+            <span class="service-tag">Launch Campaigns</span>
+          </div>
+        </div>
+
+        <div class="service-card reveal reveal-delay-1">
+          <div class="service-num">02</div>
+          <h3 class="service-title">Interactive 3D Configurators</h3>
+          <p class="service-desc">
+            An embeddable experience delivered as a link your customers can spin, zoom, and explore in 3D right in their browser. Let them change colors, trigger exploded views, and study every detail before buying. AR previews available on request.
+          </p>
+          <div class="service-tags">
+            <span class="service-tag">360 Viewer</span>
+            <span class="service-tag">Color Picker</span>
+            <span class="service-tag">Web Embed</span>
+            <span class="service-tag">AR Preview</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PORTFOLIO ============ -->
+  <section id="portfolio">
+    <div class="container">
+      <div class="portfolio-header">
+        <div>
+          <div class="label reveal" style="margin-bottom:16px;">
+            <div class="label-line"></div>
+            Selected Work
+          </div>
+          <h2 class="section-title reveal reveal-delay-1">
+            Visuals built<br /><em>to convert</em>
+          </h2>
+        </div>
+        <p class="reveal reveal-delay-2" style="font-size:1.05rem;color:var(--text-secondary);max-width:320px;line-height:1.6;">
+          Every asset is engineered for the moment a customer decides to buy.
+        </p>
+      </div>
+
+      <!-- Filters -->
+      <div class="portfolio-filters reveal">
+        <button class="filter-btn active" data-filter="video">Motion</button>
+        <button class="filter-btn" data-filter="image">Renders</button>
+        <button class="filter-btn" data-filter="interactive">Interactive</button>
+      </div>
+
+      <div class="portfolio-grid" id="portfolioGrid">
+
+        <!-- ROW 1 — Mixed Motion Pair: Vertical 01 (left) + Horizontal 03 (right) -->
+        <div class="portfolio-row mixed-motion-pair reveal">
+
+          <!-- Vertical Slot: Phone Mockup with Motion 01 -->
+          <div class="vertical-slot">
+            <div class="phone-mockup portfolio-item" data-category="video">
+              <div class="phone-screen">
+                <video class="final-video" src="videos/video-01.webm" poster="images/video-01-thumb.webp" muted loop playsinline preload="metadata"></video>
+                <img class="video-thumbnail" src="images/video-01-thumb.webp" alt="" aria-hidden="true" />
+                <button type="button" class="audio-toggle" aria-label="Toggle audio" data-state="muted">
+                  <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+                </button>
+                <div class="play-affordance" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal Slot: 16:9 Motion 03 -->
+          <div class="horizontal-slot">
+            <div class="portfolio-item" data-category="video">
+              <div class="portfolio-media">
+                <video class="final-video" src="videos/video-03.webm" poster="images/video-03-thumb.webp" muted loop playsinline preload="metadata"></video>
+                <img class="video-thumbnail" src="images/video-03-thumb.webp" alt="" aria-hidden="true" />
+                <button type="button" class="audio-toggle" aria-label="Toggle audio" data-state="muted">
+                  <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+                </button>
+                <div class="play-affordance" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 2 — Mixed Motion Pair: Horizontal 04 (left) + Vertical 02 (right) — diagonal -->
+        <div class="portfolio-row mixed-motion-pair reverse reveal">
+
+          <!-- Horizontal Slot: 16:9 Motion 04 -->
+          <div class="horizontal-slot">
+            <div class="portfolio-item" data-category="video">
+              <div class="portfolio-media">
+                <video class="final-video" src="videos/video-04.webm" poster="images/video-04-thumb.webp" muted loop playsinline preload="metadata"></video>
+                <img class="video-thumbnail" src="images/video-04-thumb.webp" alt="" aria-hidden="true" />
+                <button type="button" class="audio-toggle" aria-label="Toggle audio" data-state="muted">
+                  <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+                </button>
+                <div class="play-affordance" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Slot: Phone Mockup with Motion 02 -->
+          <div class="vertical-slot">
+            <div class="phone-mockup portfolio-item" data-category="video">
+              <div class="phone-screen">
+                <video class="final-video" src="videos/video-02.webm" poster="images/video-02-thumb.webp" muted loop playsinline preload="metadata"></video>
+                <img class="video-thumbnail" src="images/video-02-thumb.webp" alt="" aria-hidden="true" />
+                <button type="button" class="audio-toggle" aria-label="Toggle audio" data-state="muted">
+                  <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+                </button>
+                <div class="play-affordance" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 3 — Editorial Bento: Square 01 + Horizontal 03 stacked left; Vertical 02 anchors right -->
+        <div class="portfolio-row renders-bento reveal">
+
+          <!-- Render 1 (square 2048×2048) — top-left -->
+          <div class="portfolio-item bento-square" data-category="image" data-render-ratio="1-1">
+            <div class="portfolio-media compare-slider" style="--pos:50%;">
+              <div class="compare-layer compare-clay">
+                <img src="images/render-01-clay.webp" alt="Render 01 Clay" />
+              </div>
+              <div class="compare-layer compare-final">
+                <img src="images/render-01.webp" alt="Render 01 Final" />
+              </div>
+              <div class="compare-divider"></div>
+              <div class="compare-handle"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 4L2 9l4 5M12 4l4 5-4 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="compare-label compare-label-final">Final</span><span class="compare-label compare-label-clay">Clay</span>
+            </div>
+          </div>
+
+          <!-- Render 3 (horizontal 1920×1080) — bottom-left -->
+          <div class="portfolio-item bento-horizontal-1" data-category="image" data-render-ratio="16-9">
+            <div class="portfolio-media compare-slider" style="--pos:50%;">
+              <div class="compare-layer compare-clay">
+                <img src="images/render-03-clay.webp" alt="Render 03 Clay" />
+              </div>
+              <div class="compare-layer compare-final">
+                <img src="images/render-03.webp" alt="Render 03 Final" />
+              </div>
+              <div class="compare-divider"></div>
+              <div class="compare-handle"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 4L2 9l4 5M12 4l4 5-4 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="compare-label compare-label-final">Final</span><span class="compare-label compare-label-clay">Clay</span>
+            </div>
+          </div>
+
+          <!-- Render 2 (vertical 1080×1920) — right anchor, spans both rows -->
+          <div class="portfolio-item bento-vertical" data-category="image" data-render-ratio="9-16">
+            <div class="portfolio-media compare-slider" style="--pos:50%;">
+              <div class="compare-layer compare-clay">
+                <img src="images/render-02-clay.webp" alt="Render 02 Clay" />
+              </div>
+              <div class="compare-layer compare-final">
+                <img src="images/render-02.webp" alt="Render 02 Final" />
+              </div>
+              <div class="compare-divider"></div>
+              <div class="compare-handle"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 4L2 9l4 5M12 4l4 5-4 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="compare-label compare-label-final">Final</span><span class="compare-label compare-label-clay">Clay</span>
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- ROW 4 — Finale: Horizontal Render 04 at full width -->
+        <div class="portfolio-row renders-finale reveal">
+          <div class="portfolio-item" data-category="image" data-render-ratio="16-9">
+            <div class="portfolio-media compare-slider" style="--pos:50%;">
+              <div class="compare-layer compare-clay">
+                <img src="images/render-04-clay.webp" alt="Render 04 Clay" />
+              </div>
+              <div class="compare-layer compare-final">
+                <img src="images/render-04.webp" alt="Render 04 Final" />
+              </div>
+              <div class="compare-divider"></div>
+              <div class="compare-handle"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 4L2 9l4 5M12 4l4 5-4 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <span class="compare-label compare-label-final">Final</span><span class="compare-label compare-label-clay">Clay</span>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ROW 5 — Interactive (2 horizontal demos) -->
+        <div class="portfolio-row equal-pair reveal">
+          <!-- Interactive 1 -->
+          <div class="portfolio-item" data-category="interactive">
+          <div class="portfolio-media">
+            <video class="final-video" src="videos/interactive-01.webm" poster="images/interactive-01-thumb.webp" muted loop playsinline preload="metadata"></video>
+                <img class="video-thumbnail" src="images/interactive-01-thumb.webp" alt="" aria-hidden="true" />
+            <button type="button" class="audio-toggle" aria-label="Toggle audio" data-state="muted">
+              <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+            </button>
+            <div class="play-affordance" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          </div>
+
+          <!-- Interactive 2 -->
+          <div class="portfolio-item" data-category="interactive">
+          <div class="portfolio-media">
+            <video class="final-video" src="videos/interactive-02.webm" poster="images/interactive-02-thumb.webp" muted loop playsinline preload="metadata"></video>
+                <img class="video-thumbnail" src="images/interactive-02-thumb.webp" alt="" aria-hidden="true" />
+            <button type="button" class="audio-toggle" aria-label="Toggle audio" data-state="muted">
+              <svg class="icon-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+            </button>
+            <div class="play-affordance" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <section id="process">
+    <div class="container">
+      <div class="process-header reveal">
+        <div class="label" style="justify-content:center; margin-bottom:16px;">
+          <div class="label-line"></div>
+          How We Work
+          <div class="label-line"></div>
+        </div>
+        <h2 class="section-title">
+          Our<br /><em>process</em>
+        </h2>
+      </div>
+
+      <div class="process-timeline">
+
+        <!-- Step 1 -->
+        <div class="process-step left reveal">
+          <div class="process-card">
+            <div class="process-step-eyebrow">Step 01</div>
+            <h3 class="process-step-title">Discovery</h3>
+            <p class="process-step-desc">
+              We sit down with you to understand your product, your audience, and the story you want to tell. Together we shape the creative direction and define how your product deserves to be seen.
+            </p>
+          </div>
+          <div class="process-node">
+            <div class="process-node-inner">01</div>
+          </div>
+          <div class="process-spacer"></div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="process-step right reveal">
+          <div class="process-spacer"></div>
+          <div class="process-node">
+            <div class="process-node-inner">02</div>
+          </div>
+          <div class="process-card">
+            <div class="process-step-eyebrow">Step 02</div>
+            <h3 class="process-step-title">First Milestone</h3>
+            <p class="process-step-desc">
+              We return with a storyboard and rough animation that maps the entire piece. You see the vision early, weigh in on direction, and we align before a single frame is polished.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="process-step left reveal">
+          <div class="process-card">
+            <div class="process-step-eyebrow">Step 03</div>
+            <h3 class="process-step-title">Second Milestone</h3>
+            <p class="process-step-desc">
+              We present the final output in full fidelity. Every surface, light, and motion beat is dialed in to the standard your product demands.
+            </p>
+          </div>
+          <div class="process-node">
+            <div class="process-node-inner">03</div>
+          </div>
+          <div class="process-spacer"></div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="process-step right reveal">
+          <div class="process-spacer"></div>
+          <div class="process-node">
+            <div class="process-node-inner">04</div>
+          </div>
+          <div class="process-card">
+            <div class="process-step-eyebrow">Step 04</div>
+            <h3 class="process-step-title">Refinement</h3>
+            <p class="process-step-desc">
+              One complimentary round of revisions to perfect the details. We refine until the output matches the vision, with no compromise on quality. Additional rounds can be arranged on request.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="process-step left reveal">
+          <div class="process-card">
+            <div class="process-step-eyebrow">Step 05</div>
+            <h3 class="process-step-title">Final Delivery</h3>
+            <p class="process-step-desc">
+              Master files delivered in every format you need, ready to launch. Your product, captured in its most compelling form.
+            </p>
+          </div>
+          <div class="process-node">
+            <div class="process-node-inner">05</div>
+          </div>
+          <div class="process-spacer"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-photo-wrap reveal">
+          <div class="about-photo-frame">
+            <img src="images/aaryamaan.webp" alt="Aaryamaan Shrimanker" />
+          </div>
+        </div>
+
+        <div class="about-text">
+          <div class="label reveal" style="margin-bottom:24px;">
+            <div class="label-line"></div>
+            The Person Behind the Work
+          </div>
+
+          <h2 class="about-intro reveal reveal-delay-1">
+            Hello, I am Aaryamaan, founder of TwinTorque Studios.<br />
+            We engineer product visuals that look perfect and <em>move flawlessly</em>.
+          </h2>
+
+          <p class="about-body reveal reveal-delay-2">
+            TwinTorque Studios is a team specializing in product visuals for tech and eyewear brands. 
+            We engineer assets to look incredible and function flawlessly. Every project we take on is built around one goal: making your product the most compelling element a customer encounters.
+          </p>
+
+          <div class="about-stats reveal reveal-delay-2">
+            <div class="about-stat">
+              <div class="about-stat-num">4K</div>
+              <div class="about-stat-label">Ultra HD output</div>
+            </div>
+            <div class="about-stat">
+              <div class="about-stat-num">AR</div>
+              <div class="about-stat-label">Interactive ready</div>
+            </div>
+            <div class="about-stat">
+              <div class="about-stat-num">∞</div>
+              <div class="about-stat-label">No physical limits</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq">
+    <div class="container">
+      <div class="faq-grid">
+        <div>
+          <div class="label reveal" style="margin-bottom:16px;">
+            <div class="label-line"></div>
+            Questions Answered
+          </div>
+          <h2 class="section-title reveal reveal-delay-1">
+            Frequently<br /><em>asked</em>
+          </h2>
+          <p class="faq-intro-sub reveal reveal-delay-2">
+            Everything you might want to know before we begin. If anything is still unclear, reach out and we will walk you through it.
+          </p>
+        </div>
+
+        <div class="faq-list reveal reveal-delay-1">
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>How much does a project cost?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Pricing scales with the scope and complexity of the work. Projects typically range from $500 for a focused single-asset render to $20,000 for a full campaign with multiple animations and interactive deliverables. Reach out with a brief on what you need and we will return with a tailored quote.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>How long will my project take?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Timelines depend on the scale of the engagement. Most projects are delivered within 7 days to 7 weeks. We will share a clear schedule with milestone dates during discovery so you always know exactly where we are.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Do I get unlimited revisions?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                One complete round of revisions is included with every project, complimentary. Any further refinements beyond that are handled as an additional investment, agreed upon together before we begin the work.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Do you work with international clients?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Absolutely. We partner with brands worldwide and operate seamlessly across time zones. Wherever you are, we are set up to make the collaboration feel effortless.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>How do I get started?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Send us an email, send a DM, or give us a call. We will set up a discovery conversation to understand your product and shape the right approach. From there, we move quickly.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section id="cta">
+    <div class="container">
+      <div class="cta-inner">
+        <div class="label reveal" style="justify-content:center;margin-bottom:24px;">
+          <div class="label-line"></div>
+          Start a Project
+          <div class="label-line"></div>
+        </div>
+
+        <h2 class="cta-headline reveal reveal-delay-1">
+          Ready to elevate your<br /><em>product presentation?</em>
+        </h2>
+
+        <p class="cta-sub reveal reveal-delay-2">
+          Whether you need a launch video or an interactive tool, let us build it together. No fluff. Just results.
+        </p>
+
+        <div class="cta-icons reveal reveal-delay-3">
+          <button type="button" onclick="openInstaModal()" class="cta-icon-link" aria-label="Instagram">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+          <button type="button" onclick="openEmailModal()" class="cta-icon-link" aria-label="Email">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="M2 7l10 7 10-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="footer-logo">TwinTorque <span>Studios</span></div>
+    <div class="footer-links">
+      <a href="#portfolio">Work</a>
+      <a href="#about">About</a>
+      <a href="#cta">Contact</a>
+    </div>
+    <div class="footer-copy">© 2025 Aaryamaan Shrimanker. All rights reserved.</div>
+  </footer>
+
+  <!-- =============================================
+       JAVASCRIPT
+  ============================================= -->
+  <script>
+    const dot  = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left  = mx + 'px';
+      dot.style.top   = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .portfolio-item, .ar-link-card, .filter-btn, .phone-modal-call, .phone-modal-copy, .phone-modal-close, .audio-toggle').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    let menuOpen = false;
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+    });
+    window.closeMobileMenu = () => {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+    };
+
+    // Instagram modal
+    const instaModal = document.getElementById('instaModal');
+    window.openInstaModal = () => {
+      instaModal.classList.add('open');
+    };
+    window.closeInstaModal = () => {
+      instaModal.classList.remove('open');
+    };
+    window.copyInstaHandle = () => {
+      const handle = '@twintorquestudios';
+      const label = document.getElementById('instaCopyLabel');
+      const original = label.textContent;
+      const showCopied = () => {
+        label.textContent = 'Copied';
+        setTimeout(() => { label.textContent = original; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(handle).then(showCopied).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = handle;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        });
+      }
+    };
+
+    // Email modal
+    const emailModal = document.getElementById('emailModal');
+    window.openEmailModal = () => {
+      emailModal.classList.add('open');
+    };
+    window.closeEmailModal = () => {
+      emailModal.classList.remove('open');
+    };
+    window.copyEmailAddress = () => {
+      const address = 'twintorquestudios@gmail.com';
+      const label = document.getElementById('emailCopyLabel');
+      const original = label.textContent;
+      const showCopied = () => {
+        label.textContent = 'Copied';
+        setTimeout(() => { label.textContent = original; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(address).then(showCopied).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = address;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        });
+      }
+    };
+
+    // Close any open modal on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (instaModal.classList.contains('open')) closeInstaModal();
+        if (emailModal.classList.contains('open')) closeEmailModal();
+      }
+    });
+
+    const track = document.getElementById('marqueeTrack');
+    track.innerHTML += track.innerHTML;
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        } else {
+          e.target.classList.remove('visible');
+          const rect = e.boundingClientRect;
+          if (rect.top > 0) {
+            e.target.classList.remove('from-top');
+          } else {
+            e.target.classList.add('from-top');
+          }
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const portfolioRows = document.querySelectorAll('.portfolio-row');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.dataset.filter, btn);
+      });
+    });
+
+    // Apply the initially active filter on page load
+    const initialBtn = document.querySelector('.filter-btn.active');
+    if (initialBtn) {
+      applyFilter(initialBtn.dataset.filter, initialBtn);
+    }
+
+    function applyFilter(filter, activeBtn) {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      portfolioRows.forEach(row => {
+        // Reset all state
+        row.classList.remove('row-hidden', 'solo-video', 'solo-image');
+        row.style.display = '';
+        row.querySelectorAll('.portfolio-item').forEach(el => el.classList.remove('hidden'));
+
+        // Every row is now category-pure (all items in a row share the same category).
+        // Determine the row's category by looking at any item inside it.
+        const firstItem = row.querySelector('.portfolio-item');
+        if (!firstItem) return;
+        const rowCategory = firstItem.dataset.category; // 'video' | 'image' | 'interactive'
+
+        // Map filter → matching category
+        const filterToCategory = {
+          'video': 'video',
+          'image': 'image',
+          'interactive': 'interactive'
+        };
+
+        if (rowCategory !== filterToCategory[filter]) {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // Hero video stays auto-looping (handled by autoplay attribute on the <video> tag)
+    // Portfolio + Interactive videos: hover-to-play, single video, audio controlled via toggle
+    document.querySelectorAll('.portfolio-item[data-category="video"], .portfolio-item[data-category="interactive"]').forEach(item => {
+      const video = item.querySelector('video.final-video');
+      const toggle = item.querySelector('.audio-toggle');
+      if (!video) return;
+
+      // Initial state: muted, paused at frame 0
+      video.loop = true;
+      video.playsInline = true;
+      video.muted = true;
+      video.pause();
+
+      // Per-video audio preference: starts muted. Persists across hovers within the session.
+      let audioEnabled = false;
+
+      const applyAudioState = () => {
+        video.muted = !audioEnabled;
+      };
+
+      const playVideo = () => {
+        applyAudioState();
+        // Always restart from the beginning on each hover-in
+        try { video.currentTime = 0; } catch (e) {}
+        video.play().catch(() => {});
+        item.classList.add('video-active');
+      };
+      const pauseVideo = () => {
+        video.pause();
+        // Reset to frame 0 (the thumbnail overlay handles the visual via CSS)
+        try { video.currentTime = 0; } catch (e) {}
+        item.classList.remove('video-active');
+      };
+
+      item.addEventListener('mouseenter', playVideo);
+      item.addEventListener('mouseleave', pauseVideo);
+      // Touch devices: tap to toggle play/pause
+      item.addEventListener('touchstart', () => {
+        if (video.paused) playVideo(); else pauseVideo();
+      }, { passive: true });
+
+      // Audio toggle button
+      if (toggle) {
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          audioEnabled = !audioEnabled;
+          toggle.classList.toggle('unmuted', audioEnabled);
+          toggle.setAttribute('aria-label', audioEnabled ? 'Mute audio' : 'Unmute audio');
+          applyAudioState();
+        });
+        toggle.addEventListener('mousedown', (e) => e.stopPropagation());
+      }
+    });
+
+    // FAQ accordion (one open at a time)
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      const btn = item.querySelector('.faq-question');
+      const answer = item.querySelector('.faq-answer');
+      btn.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        // Close all
+        faqItems.forEach(other => {
+          other.classList.remove('open');
+          const otherBtn = other.querySelector('.faq-question');
+          const otherAns = other.querySelector('.faq-answer');
+          otherBtn.setAttribute('aria-expanded', 'false');
+          otherAns.style.maxHeight = null;
+        });
+        // Open clicked (if it was closed)
+        if (!isOpen) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+          answer.style.maxHeight = answer.scrollHeight + 'px';
+        }
+      });
+    });
+
+    document.querySelectorAll('.compare-slider').forEach(slider => {
+      let dragging = false;
+
+      function setPos(clientX) {
+        // For vertical layout, measure against the inner stage (the actual video area), not the wider container
+        const target = slider.querySelector('.vertical-stage') || slider;
+        const rect = target.getBoundingClientRect();
+        let pct = (clientX - rect.left) / rect.width;
+        pct = Math.min(Math.max(pct, 0.02), 0.98);
+        const val = (pct * 100).toFixed(2) + '%';
+        slider.style.setProperty('--pos', val);
+      }
+
+      slider.addEventListener('mousedown', e => {
+        dragging = true;
+        slider.classList.add('dragging');
+        setPos(e.clientX);
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        setPos(e.clientX);
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        slider.classList.remove('dragging');
+      });
+
+      slider.addEventListener('touchstart', e => {
+        dragging = true;
+        slider.classList.add('dragging');
+        setPos(e.touches[0].clientX);
+      }, { passive: true });
+
+      document.addEventListener('touchmove', e => {
+        if (!dragging) return;
+        setPos(e.touches[0].clientX);
+      }, { passive: true });
+
+      document.addEventListener('touchend', () => {
+        dragging = false;
+        slider.classList.remove('dragging');
+      });
+    });
+  </script>
+</body>
+</html>
